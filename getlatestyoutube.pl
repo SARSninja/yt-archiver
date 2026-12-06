@@ -23,18 +23,19 @@ my $tstampflag;
 my $curlflag;
 my $days_set = 0;
 my $hours_set = 0;
+my $usage = "Usage: $0 [--days=N | --hours=N] [--tstamp] [--debug] [--curl] [--rawdog]\n";
 GetOptions(
 	'rawdog' => \$rawdogflag,
-	'curl|wget' => \$curlflag,
+	'curl' => \$curlflag,
 	'debug' => \$debugflag,
 	'days=f' => sub { $days_set = 1; $days = $_[1]; },
 	'hours=f' => sub { $hours_set = 1; $hours = $_[1]; },
 	'tstamp' => \$tstampflag
-) or die "Usage: $0 [--days=positive_number | --hours=positive_number]\n";
+) or die $usage;
 
 die "Specify only one of --days or --hours, not both\n"
 	if $days_set && $hours_set;
-die "Usage: $0 [--days=positive_number | --hours=positive_number]\n"
+die $usage
 	if ($days_set && (!isfinite($days) || $days <= 0))
 	|| ($hours_set && (!isfinite($hours) || $hours <= 0));
 
@@ -229,8 +230,8 @@ foreach $rssfileurl (@channels) {
 
 
 
-# output final youtube-dl input file
-open(YTDL, ">:encoding(UTF-8)", "ytdl.txt") or die "Can't open ytdl.txt: $!"; #youtube-dl input file
+# output final yt-dlp input file
+open(YTDL, ">:encoding(UTF-8)", "ytdl.txt") or die "Can't open ytdl.txt: $!"; #yt-dlp input file
 my %videohash;
 my @vidlinks;
 
@@ -244,7 +245,7 @@ foreach (reverse(sort { $videohash{$a}{publishdate} cmp $videohash{$b}{publishda
 	}
 }
 
-say "youtube-dl --continue --ignore-errors --no-overwrites -f \"[filesize<200M]\" --batch-file ytdl.txt";
+say "yt-dlp --continue --ignore-errors --no-overwrites -f \"[filesize<200M]\" --batch-file ytdl.txt";
 
 # HTML file output
 my $gentime = time2isoz(time);
