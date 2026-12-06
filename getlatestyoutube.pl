@@ -262,11 +262,11 @@ my $counter = 0;
 foreach (reverse(sort { $videohash{$a}{publishdate} cmp $videohash{$b}{publishdate}} keys %videohash)){
 
 		my $timestamp = $videohash{$_}{publishdate};
-		my $vidlink = $videohash{$_}{videolink};
+		my $vidlink = safe_url($videohash{$_}{videolink});
 		my $vidtitle = $videohash{$_}{title};
-		my $thumbnail = $videohash{$_}{thumbnail};
+		my $thumbnail = safe_url($videohash{$_}{thumbnail});
 		my $vidauthor = $videohash{$_}{author};
-		my $channellink = $videohash{$_}{channellink};
+		my $channellink = safe_url($videohash{$_}{channellink});
 		my $viddescription = $videohash{$_}{description};
 		my $lts = localtime(str2time($timestamp));
 
@@ -290,6 +290,13 @@ say $outputxml "<h1>$counter videos</h1>";
 say $outputxml "</center></body></html>";
 
 ############################################
+sub safe_url
+	{
+	my ($url) = @_;
+	return '' unless defined $url && $url =~ m{^https?://}i;
+	return $url;
+	}
+
 sub html_escape_text
 	{
 	my ($value) = @_;
