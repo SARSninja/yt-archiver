@@ -94,7 +94,7 @@ my $root = $twig->root;
 # if rawdog option is set, output rawdog compatible file converted from youtube opml file
 my $rawdogfh;
 if ($rawdogflag){
-	open($rawdogfh,'>',"rawdog.txt") or die "Can't open rawdog.txt: $!";
+	open($rawdogfh,'>:encoding(UTF-8)',"rawdog.txt") or die "Can't open rawdog.txt: $!";
 }
 
 # parse the opml file to get youtube channel URLs
@@ -230,7 +230,7 @@ foreach $rssfileurl (@channels) {
 
 
 # output final youtube-dl input file
-open(YTDL,">ytdl.txt"); #youtube-dl input file
+open(YTDL, ">:encoding(UTF-8)", "ytdl.txt") or die "Can't open ytdl.txt: $!"; #youtube-dl input file
 my %videohash;
 my @vidlinks;
 
@@ -248,7 +248,7 @@ say "youtube-dl --continue --ignore-errors --no-overwrites -f \"[filesize<200M]\
 
 # HTML file output
 my $gentime = time2isoz(time);
-open(my $outputxml,'>', "ytdl.html");
+open(my $outputxml,'>:encoding(UTF-8)', "ytdl.html") or die "Can't open ytdl.html: $!";
 
 say $outputxml '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">';
 say $outputxml '<html>';
