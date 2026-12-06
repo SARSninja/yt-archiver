@@ -162,10 +162,10 @@ foreach $rssfileurl (@channels) {
 								twig_handlers =>
 									{entry => \&entry }
 									);
-					$t->parse($file_content);
+					eval { $t->parse($file_content); };
 					undef $file_content;
 					close $cfh;
-					$success = 1;
+					$success = 1 unless $@;
 				}
 			}
 			
@@ -309,21 +309,38 @@ sub html_escape_attribute
 	return $value;
 	}
 
+sub child_text
+	{
+	my ($node, $child) = @_;
+	my $c = $node && $node->first_child($child);
+	return ($c && $c->text) // '';
+	}
+
+sub child_att
+	{
+	my ($node, $child, $attr) = @_;
+	my $c = $node && $node->first_child($child);
+	return ($c && $c->att($attr)) // '';
+	}
+
 sub entry
 	{
 	my ($twig, $entry) = @_;
 	my $id = $entry->first_child('yt:videoId');
-	my $vidlink = $entry->first_child('link')->att('href');
-	my $publishdate = $entry->first_child('published')->text;
-	my $vidtitle = $entry->first_child('title')->text;
+	my $link = $entry->first_child('link');
+	my $vidlink = $link && $link->att('href');
+	my $published = $entry->first_child('published');
+	my $publishdate = $published && $published->text;
+	# skip incomplete entries instead of dying on them
+	return unless $id && $vidlink && $publishdate;
+
+	my $vidtitle = child_text($entry, 'title');
 	my $media_group = $entry->first_child('media:group');
-	my $media_thumbnail = $media_group->first_child('media:thumbnail')->att('url');
-	my $media_description = $media_group->first_child('media:description')->text;
-	#	$media_description =~ s/\t//g;
- 	#	$media_description =~ s/\n/\x1f/g; #store new lines as separator to convert them to <br> in html output
+	my $media_thumbnail = child_att($media_group, 'media:thumbnail', 'url');
+	my $media_description = child_text($media_group, 'media:description');
 	my $author = $entry->first_child('author');
-	my $authorname = $author->first_child('name')->text;
-	my $channellink = $author->first_child('uri')->text;
+	my $authorname = child_text($author, 'name');
+	my $channellink = child_text($author, 'uri');
 
 	$videohash{$id}{publishdate} = $publishdate;
 	$videohash{$id}{videolink} = $vidlink;
